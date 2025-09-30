@@ -1,0 +1,24 @@
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { IoAdapter } from '@nestjs/platform-socket.io';
+
+class SocketIoAdapter extends IoAdapter {
+  createIOServer(port: number, options?: any) {
+    const server = super.createIOServer(port, { 
+      ...options, 
+      cors: {
+        origin: '*',
+        methods: ['GET', 'POST'],
+      },
+    });
+    return server;
+  }
+}
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.enableCors();
+  app.useWebSocketAdapter(new SocketIoAdapter(app));
+  await app.listen(process.env.PORT ?? 3000);
+}
+bootstrap();
